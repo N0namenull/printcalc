@@ -1,0 +1,287 @@
+{
+  "info": {
+    "name": "PrintCalc • Практическая работа 4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Тарифы",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/materials",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql([{\"id\":\"PLA\",\"rubKg\":1200},{\"id\":\"PETG\",\"rubKg\":1500},{\"id\":\"ABS-GF\",\"rubKg\":2400}]));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Самовывоз",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"plastic\":240,\"machine\":360,\"subtotal\":600,\"shipping\":0,\"source\":\"pickup\",\"total\":600,\"currency\":\"RUB\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Минимальная партия",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PLA\",\n  \"grams\": 1,\n  \"minutes\": 1,\n  \"quantity\": 1,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"plastic\":1.2,\"machine\":2,\"subtotal\":3.2,\"shipping\":0,\"source\":\"pickup\",\"total\":3.2,\"currency\":\"RUB\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Нулевая масса",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 0,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Проверьте материал, массу, время, тираж и способ получения.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Дробный тираж",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 1.5,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Проверьте материал, массу, время, тираж и способ получения.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Неизвестный пластик",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"XXX\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Проверьте материал, массу, время, тираж и способ получения.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Повреждённый JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"grams\":"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Некорректный JSON.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Неверный формат",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Нужен application/json.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Неизвестный маршрут",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/absent",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Маршрут не найден.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Неверный метод",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/quote",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Метод не поддерживается.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

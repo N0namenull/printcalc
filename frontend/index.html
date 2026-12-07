@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PrintCalc • Смета на 3D-печать</title><link href="style.css" rel="stylesheet"><script src="config.js"></script><script defer src="app.js"></script></head>
+<body><header><strong><b>◈</b> PrintCalc</strong><a id="docs" target="_blank" rel="noopener">Swagger UI ↗</a></header>
+<main><h1>Стоимость 3D-печати</h1><p>Перенесите массу и время одной детали из слайсера. Учитывайте поддержки и заполнение.</p>
+<div class="grid"><form id="form"><h2>Параметры партии</h2>
+<label>Материал<select id="material" required></select></label>
+<div class="pair"><label>Масса, г<input id="grams" type="number" min="1" max="5000" value="80" required></label>
+<label>Время, мин<input id="minutes" type="number" min="1" max="10080" value="90" required></label></div>
+<div class="pair"><label>Тираж, шт.<input id="quantity" type="number" min="1" max="100" value="2" required></label>
+<label>Получение<select id="zone"><option value="pickup">Самовывоз</option><option value="city">По городу</option><option value="region">По области</option></select></label></div>
+<button id="submit" disabled>Рассчитать стоимость</button></form>
+<section aria-live="polite"><h2>Смета</h2><div id="quote">Заполните параметры и нажмите «Рассчитать стоимость».</div>
+<div id="error" role="alert"></div><button id="save" hidden>Сохранить смету</button></section></div>
+<details id="trace" hidden><summary>Запрос и ответ API</summary><pre></pre></details>
+<h2>Сохранённые сметы</h2><div id="history"></div></main></body></html>

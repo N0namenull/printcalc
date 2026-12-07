@@ -1,0 +1,17 @@
+{
+  "name": "printcalc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo.js",
+    "test": "node tests/run.js"
+  },
+  "dependencies": {
+    "swagger-ui-dist": "5.21.0"
+  }
+}

@@ -1,0 +1,400 @@
+[
+  {
+    "name": "Тарифы",
+    "method": "GET",
+    "path": "/api/materials",
+    "data": null,
+    "mime": "application/json",
+    "status": 200,
+    "expected": [
+      {
+        "id": "PLA",
+        "rubKg": 1200
+      },
+      {
+        "id": "PETG",
+        "rubKg": 1500
+      },
+      {
+        "id": "ABS-GF",
+        "rubKg": 2400
+      }
+    ],
+    "actualStatus": 200,
+    "actual": [
+      {
+        "id": "PLA",
+        "rubKg": 1200
+      },
+      {
+        "id": "PETG",
+        "rubKg": 1500
+      },
+      {
+        "id": "ABS-GF",
+        "rubKg": 2400
+      }
+    ],
+    "ms": 24.3
+  },
+  {
+    "name": "Самовывоз",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "pickup"
+    },
+    "mime": "application/json",
+    "status": 200,
+    "expected": {
+      "plastic": 240,
+      "machine": 360,
+      "subtotal": 600,
+      "shipping": 0,
+      "source": "pickup",
+      "total": 600,
+      "currency": "RUB"
+    },
+    "actualStatus": 200,
+    "actual": {
+      "plastic": 240,
+      "machine": 360,
+      "subtotal": 600,
+      "shipping": 0,
+      "source": "pickup",
+      "total": 600,
+      "currency": "RUB"
+    },
+    "ms": 7.5
+  },
+  {
+    "name": "Минимальная партия",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PLA",
+      "grams": 1,
+      "minutes": 1,
+      "quantity": 1,
+      "zone": "pickup"
+    },
+    "mime": "application/json",
+    "status": 200,
+    "expected": {
+      "plastic": 1.2,
+      "machine": 2,
+      "subtotal": 3.2,
+      "shipping": 0,
+      "source": "pickup",
+      "total": 3.2,
+      "currency": "RUB"
+    },
+    "actualStatus": 200,
+    "actual": {
+      "plastic": 1.2,
+      "machine": 2,
+      "subtotal": 3.2,
+      "shipping": 0,
+      "source": "pickup",
+      "total": 3.2,
+      "currency": "RUB"
+    },
+    "ms": 3.7
+  },
+  {
+    "name": "Нулевая масса",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 0,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "pickup"
+    },
+    "mime": "application/json",
+    "status": 400,
+    "expected": {
+      "error": "Проверьте материал, массу, время, тираж и способ получения."
+    },
+    "actualStatus": 400,
+    "actual": {
+      "error": "Проверьте материал, массу, время, тираж и способ получения."
+    },
+    "ms": 3.1
+  },
+  {
+    "name": "Дробный тираж",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 1.5,
+      "zone": "pickup"
+    },
+    "mime": "application/json",
+    "status": 400,
+    "expected": {
+      "error": "Проверьте материал, массу, время, тираж и способ получения."
+    },
+    "actualStatus": 400,
+    "actual": {
+      "error": "Проверьте материал, массу, время, тираж и способ получения."
+    },
+    "ms": 3
+  },
+  {
+    "name": "Неизвестный пластик",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "XXX",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "pickup"
+    },
+    "mime": "application/json",
+    "status": 400,
+    "expected": {
+      "error": "Проверьте материал, массу, время, тираж и способ получения."
+    },
+    "actualStatus": 400,
+    "actual": {
+      "error": "Проверьте материал, массу, время, тираж и способ получения."
+    },
+    "ms": 2.2
+  },
+  {
+    "name": "Повреждённый JSON",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": "{\"grams\":",
+    "mime": "application/json",
+    "status": 400,
+    "expected": {
+      "error": "Некорректный JSON."
+    },
+    "actualStatus": 400,
+    "actual": {
+      "error": "Некорректный JSON."
+    },
+    "ms": 3
+  },
+  {
+    "name": "Неверный формат",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "pickup"
+    },
+    "mime": "text/plain",
+    "status": 415,
+    "expected": {
+      "error": "Нужен application/json."
+    },
+    "actualStatus": 415,
+    "actual": {
+      "error": "Нужен application/json."
+    },
+    "ms": 1.5
+  },
+  {
+    "name": "Неизвестный маршрут",
+    "method": "GET",
+    "path": "/api/absent",
+    "data": null,
+    "mime": "application/json",
+    "status": 404,
+    "expected": {
+      "error": "Маршрут не найден."
+    },
+    "actualStatus": 404,
+    "actual": {
+      "error": "Маршрут не найден."
+    },
+    "ms": 2.9
+  },
+  {
+    "name": "Неверный метод",
+    "method": "GET",
+    "path": "/api/quote",
+    "data": null,
+    "mime": "application/json",
+    "status": 405,
+    "expected": {
+      "error": "Метод не поддерживается."
+    },
+    "actualStatus": 405,
+    "actual": {
+      "error": "Метод не поддерживается."
+    },
+    "ms": 1.9
+  },
+  {
+    "name": "Город, тестовый тариф",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "city"
+    },
+    "mime": "application/json",
+    "status": 200,
+    "expected": {
+      "plastic": 240,
+      "machine": 360,
+      "subtotal": 600,
+      "shipping": 250,
+      "source": "partner",
+      "total": 850,
+      "currency": "RUB"
+    },
+    "actualStatus": 200,
+    "actual": {
+      "plastic": 240,
+      "machine": 360,
+      "subtotal": 600,
+      "shipping": 250,
+      "source": "partner",
+      "total": 850,
+      "currency": "RUB"
+    },
+    "ms": 5.3
+  },
+  {
+    "name": "Область, 1200 г",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 600,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "region"
+    },
+    "mime": "application/json",
+    "status": 200,
+    "expected": {
+      "plastic": 1800,
+      "machine": 360,
+      "subtotal": 2160,
+      "shipping": 500,
+      "source": "partner",
+      "total": 2660,
+      "currency": "RUB"
+    },
+    "actualStatus": 200,
+    "actual": {
+      "plastic": 1800,
+      "machine": 360,
+      "subtotal": 2160,
+      "shipping": 500,
+      "source": "partner",
+      "total": 2660,
+      "currency": "RUB"
+    },
+    "ms": 3.2
+  },
+  {
+    "name": "Нет настройки",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "city"
+    },
+    "mime": "application/json",
+    "status": 503,
+    "expected": {
+      "error": "Служба доставки не настроена. Доступен самовывоз."
+    },
+    "actualStatus": 503,
+    "actual": {
+      "error": "Служба доставки не настроена. Доступен самовывоз."
+    },
+    "ms": 2.6
+  },
+  {
+    "name": "Отрицательная цена",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "city"
+    },
+    "mime": "application/json",
+    "status": 502,
+    "expected": {
+      "error": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+    },
+    "actualStatus": 502,
+    "actual": {
+      "error": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+    },
+    "ms": 5.5
+  },
+  {
+    "name": "Тайм-аут 60 мс",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "city"
+    },
+    "mime": "application/json",
+    "status": 502,
+    "expected": {
+      "error": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+    },
+    "actualStatus": 502,
+    "actual": {
+      "error": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+    },
+    "ms": 69.6
+  },
+  {
+    "name": "Партнёр вернул 503",
+    "method": "POST",
+    "path": "/api/quote",
+    "data": {
+      "material": "PETG",
+      "grams": 80,
+      "minutes": 90,
+      "quantity": 2,
+      "zone": "city"
+    },
+    "mime": "application/json",
+    "status": 502,
+    "expected": {
+      "error": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+    },
+    "actualStatus": 502,
+    "actual": {
+      "error": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+    },
+    "ms": 6
+  }
+]

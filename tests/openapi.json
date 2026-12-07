@@ -1,0 +1,331 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PrintCalc • Расчёт 3D-печати",
+    "version": "1.0.0",
+    "description": "Все суммы в рублях. Тариф оборудования — 2 ₽/мин. Доставка рассчитывается на всю партию."
+  },
+  "paths": {
+    "/api/materials": {
+      "get": {
+        "summary": "Получить тарифы материалов",
+        "operationId": "getMaterials",
+        "responses": {
+          "200": {
+            "description": "Цена за килограмм",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "rubKg"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "rubKg": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "example": [
+                    {
+                      "id": "PLA",
+                      "rubKg": 1200
+                    },
+                    {
+                      "id": "PETG",
+                      "rubKg": 1500
+                    },
+                    {
+                      "id": "ABS-GF",
+                      "rubKg": 2400
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Метод не поддерживается.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Метод не поддерживается."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quote": {
+      "post": {
+        "summary": "Рассчитать стоимость партии",
+        "operationId": "quote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "material",
+                  "grams",
+                  "minutes",
+                  "quantity",
+                  "zone"
+                ],
+                "properties": {
+                  "material": {
+                    "type": "string",
+                    "enum": [
+                      "PLA",
+                      "PETG",
+                      "ABS-GF"
+                    ],
+                    "example": "PETG"
+                  },
+                  "grams": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000,
+                    "example": 80,
+                    "description": "Масса одной детали с поддержками, г"
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10080,
+                    "example": 90,
+                    "description": "Время печати одной детали, мин"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "example": 2,
+                    "description": "Количество одинаковых деталей"
+                  },
+                  "zone": {
+                    "type": "string",
+                    "enum": [
+                      "pickup",
+                      "city",
+                      "region"
+                    ],
+                    "example": "pickup",
+                    "description": "Самовывоз, город или область"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Смета в рублях",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "plastic",
+                    "machine",
+                    "subtotal",
+                    "shipping",
+                    "source",
+                    "total",
+                    "currency"
+                  ],
+                  "properties": {
+                    "plastic": {
+                      "type": "number",
+                      "minimum": 0,
+                      "example": 240,
+                      "description": "Материал"
+                    },
+                    "machine": {
+                      "type": "number",
+                      "minimum": 0,
+                      "example": 360,
+                      "description": "Машинное время"
+                    },
+                    "subtotal": {
+                      "type": "number",
+                      "minimum": 0,
+                      "example": 600,
+                      "description": "Печать партии"
+                    },
+                    "shipping": {
+                      "type": "number",
+                      "minimum": 0,
+                      "example": 0,
+                      "description": "Доставка"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "pickup",
+                        "partner"
+                      ]
+                    },
+                    "total": {
+                      "type": "number",
+                      "minimum": 0,
+                      "example": 600,
+                      "description": "К оплате"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "RUB"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Проверьте материал, массу, время, тираж и способ получения.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Проверьте материал, массу, время, тираж и способ получения."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Метод не поддерживается.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Метод не поддерживается."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Тело запроса больше 16 КиБ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Тело запроса больше 16 КиБ."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Нужен application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Нужен application/json."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Служба доставки не настроена. Доступен самовывоз.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Служба доставки не настроена. Доступен самовывоз."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
