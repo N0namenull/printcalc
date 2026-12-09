@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "PrintCalc • Расчёт 3D-печати",
-    "version": "1.0.0",
+    "title": "PrintCalc • Расчет 3D-печати",
+    "version": "2.0.0",
     "description": "Все суммы в рублях. Тариф оборудования — 2 ₽/мин. Доставка рассчитывается на всю партию."
   },
   "paths": {
@@ -131,7 +131,7 @@
                       "region"
                     ],
                     "example": "pickup",
-                    "description": "Самовывоз, город или область"
+                    "description": "pickup: самовывоз, city: Курский вокзал, region: станция Химки"
                   }
                 }
               }
@@ -184,7 +184,8 @@
                       "type": "string",
                       "enum": [
                         "pickup",
-                        "partner"
+                        "partner",
+                        "osrm"
                       ]
                     },
                     "total": {
@@ -198,6 +199,52 @@
                       "enum": [
                         "RUB"
                       ]
+                    },
+                    "route": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "destination",
+                        "distanceM",
+                        "weightG",
+                        "baseFee",
+                        "distanceFee",
+                        "weightFee"
+                      ],
+                      "properties": {
+                        "destination": {
+                          "type": "string",
+                          "example": "Москва, Курский вокзал"
+                        },
+                        "distanceM": {
+                          "type": "number",
+                          "example": 8200,
+                          "description": "Длина маршрута OSRM в метрах"
+                        },
+                        "weightG": {
+                          "type": "integer",
+                          "example": 160
+                        },
+                        "baseFee": {
+                          "type": "number",
+                          "minimum": 0,
+                          "example": 150,
+                          "description": "Подача"
+                        },
+                        "distanceFee": {
+                          "type": "number",
+                          "minimum": 0,
+                          "example": 147.6,
+                          "description": "Пробег"
+                        },
+                        "weightFee": {
+                          "type": "number",
+                          "minimum": 0,
+                          "example": 0,
+                          "description": "Сверх первого килограмма"
+                        }
+                      },
+                      "description": "Только при расчете по маршруту OSRM"
                     }
                   }
                 }
@@ -285,7 +332,7 @@
             }
           },
           "502": {
-            "description": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз.",
+            "description": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз.",
             "content": {
               "application/json": {
                 "schema": {
@@ -297,7 +344,7 @@
                   "properties": {
                     "error": {
                       "type": "string",
-                      "example": "Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз."
+                      "example": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
                     }
                   }
                 }

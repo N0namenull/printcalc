@@ -8,13 +8,18 @@ const input=object({
  grams:int(5000,80,'Масса одной детали с поддержками, г'),
  minutes:int(10080,90,'Время печати одной детали, мин'),
  quantity:int(100,2,'Количество одинаковых деталей'),
- zone:{type:'string',enum:['pickup','city','region'],example:'pickup',description:'Самовывоз, город или область'}
+ zone:{type:'string',enum:['pickup','city','region'],example:'pickup',description:'pickup: самовывоз, city: Курский вокзал, region: станция Химки'}
 })
-const output=object({plastic:money(240,'Материал'),machine:money(360,'Машинное время'),subtotal:money(600,'Печать партии'),shipping:money(0,'Доставка'),source:{type:'string',enum:['pickup','partner']},total:money(600,'К оплате'),currency:{type:'string',enum:['RUB']}})
+const output=object({plastic:money(240,'Материал'),machine:money(360,'Машинное время'),subtotal:money(600,'Печать партии'),shipping:money(0,'Доставка'),source:{type:'string',enum:['pickup','partner','osrm']},total:money(600,'К оплате'),currency:{type:'string',enum:['RUB']}})
+output.properties.route={...object({
+ destination:{type:'string',example:'Москва, Курский вокзал'},
+ distanceM:{type:'number',example:8200,description:'Длина маршрута OSRM в метрах'},
+ weightG:{type:'integer',example:160},baseFee:money(150,'Подача'),distanceFee:money(147.6,'Пробег'),weightFee:money(0,'Сверх первого килограмма')
+}),description:'Только при расчете по маршруту OSRM'}
 const err=description=>({description,content:json(object({error:{type:'string',example:description}}))})
-export const spec={openapi:'3.0.3',info:{title:'PrintCalc • Расчёт 3D-печати',version:'1.0.0',description:'Все суммы в рублях. Тариф оборудования — 2 ₽/мин. Доставка рассчитывается на всю партию.'},paths:{
+export const spec={openapi:'3.0.3',info:{title:'PrintCalc • Расчет 3D-печати',version:'2.0.0',description:'Все суммы в рублях. Тариф оборудования — 2 ₽/мин. Доставка рассчитывается на всю партию.'},paths:{
  '/api/materials':{get:{summary:'Получить тарифы материалов',operationId:'getMaterials',responses:{200:{description:'Цена за килограмм',content:json({type:'array',items:object({id:{type:'string'},rubKg:{type:'number'}}),example:materials})},405:err('Метод не поддерживается.')}}},
- '/api/quote':{post:{summary:'Рассчитать стоимость партии',operationId:'quote',requestBody:{required:true,content:json(input)},responses:{200:{description:'Смета в рублях',content:json(output)},400:err('Проверьте материал, массу, время, тираж и способ получения.'),405:err('Метод не поддерживается.'),413:err('Тело запроса больше 16 КиБ.'),415:err('Нужен application/json.'),502:err('Сервис доставки не ответил или вернул неверный тариф. Повторите запрос или выберите самовывоз.'),503:err('Служба доставки не настроена. Доступен самовывоз.')}}}
+ '/api/quote':{post:{summary:'Рассчитать стоимость партии',operationId:'quote',requestBody:{required:true,content:json(input)},responses:{200:{description:'Смета в рублях',content:json(output)},400:err('Проверьте материал, массу, время, тираж и способ получения.'),405:err('Метод не поддерживается.'),413:err('Тело запроса больше 16 КиБ.'),415:err('Нужен application/json.'),502:err('Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз.'),503:err('Служба доставки не настроена. Доступен самовывоз.')}}}
 }}
 export const swagger=`<!doctype html><html lang="ru"><meta charset="utf-8"><title>PrintCalc • Swagger UI</title>
 <link rel="stylesheet" href="/assets/swagger-ui.css">

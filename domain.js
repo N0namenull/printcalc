@@ -1,3 +1,4 @@
+import {router} from './routes.js'
 export const materials = [
   {id:'PLA',rubKg:1200},{id:'PETG',rubKg:1500},{id:'ABS-GF',rubKg:2400}
 ]
@@ -21,9 +22,17 @@ export class PrintJob {
   }
 }
 export class Delivery {
-  constructor(url,timeout=4500){this.url=url; this.timeout=timeout}
+  constructor(url,timeout){
+    this.url=url
+    this.timeout=timeout??5500
+    this.route=router(process.env.OSRM_URL||undefined,this.timeout)
+  }
   async cost(job){
     if(job.zone==='pickup')return {shipping:0,source:'pickup'}
+    if(this.url===undefined){
+      try{return await this.route(job)}
+      catch{throw new Problem(502,'Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз.')}
+    }
     if(!this.url)throw new Problem(503,'Служба доставки не настроена. Доступен самовывоз.')
     try {
       const response=await fetch(this.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(this.timeout),

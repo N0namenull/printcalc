@@ -5,6 +5,9 @@ const rub=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
 let current,historyList=[],version=0
 try{historyList=JSON.parse(localStorage.getItem('quotes-v1')||'[]')}catch{}
 function reset(){
+ const target={city:'Москва, Курский вокзал',region:'Химки, станция'}[$('zone').value]
+ $('routeInfo').hidden=!target
+ $('routeInfo').textContent=target?'От Белорусского вокзала до пункта выдачи: '+target+'. Подача 150 ₽, далее 18 ₽/км. Свыше 1 кг добавляется 30 ₽ за каждый начатый килограмм.':''
  version++;current=null;$('save').hidden=true;$('error').textContent='';$('trace').hidden=true
  $('quote').textContent='Нажмите «Рассчитать стоимость», чтобы обновить смету.'
  $('submit').disabled=!$('material').value
@@ -19,6 +22,7 @@ function renderHistory(){
  }
 }
 $('form').oninput=reset
+$('form').addEventListener('invalid',()=>{reset();$('quote').textContent='';$('error').textContent='Проверьте значения полей. Масса, время и тираж должны быть положительными целыми числами.'},true)
 $('save').onclick=()=>{
  if(!current)return
  try{const next=[current,...historyList].slice(0,10);localStorage.setItem('quotes-v1',JSON.stringify(next));historyList=next;renderHistory();$('save').hidden=true}
@@ -27,7 +31,7 @@ $('save').onclick=()=>{
 $('form').onsubmit=async e=>{
  e.preventDefault();reset();const id=version
  const data={material:$('material').value,grams:+$('grams').value,minutes:+$('minutes').value,quantity:+$('quantity').value,zone:$('zone').value}
- $('submit').disabled=true;$('quote').textContent='Выполняется расчёт…'
+ $('submit').disabled=true;$('quote').textContent='Выполняется расчет…'
  try{
   const r=await fetch(base+'/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)})
   const result=await r.json()
@@ -42,6 +46,14 @@ $('form').onsubmit=async e=>{
   }
   const note=document.createElement('small')
   note.textContent=data.grams*data.quantity+' г · '+data.minutes*data.quantity+' мин · '+(result.source==='partner'?'Тариф получен по HTTP':'Самовывоз')
+  if(result.route){
+   const t=result.route
+   note.textContent=t.destination+' · '+t.weightG+' г'
+   const route=document.createElement('div')
+   route.className='route'
+   route.textContent='OSRM · '+(t.distanceM/1000).toLocaleString('ru-RU',{maximumFractionDigits:4})+' км. Подача '+rub(t.baseFee)+', путь '+rub(t.distanceFee)+', доплата за вес '+rub(t.weightFee)+'.'
+   $('quote').append(route)
+  }
   $('quote').append(note);current={data,result};$('save').hidden=false
  }catch{if(id===version){$('quote').textContent='';$('error').textContent='Нет ответа от API. Проверьте соединение и повторите запрос.'}}
  finally{if(id===version)$('submit').disabled=false}

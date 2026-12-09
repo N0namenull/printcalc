@@ -1,0 +1,157 @@
+{
+  "info": {
+    "name": "PrintCalc • Практическая работа 6",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://printcalc-russiankurva.msk1.amvera.tech"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Тарифы",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/materials",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql([{\"id\":\"PLA\",\"rubKg\":1200},{\"id\":\"PETG\",\"rubKg\":1500},{\"id\":\"ABS-GF\",\"rubKg\":2400}]));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Самовывоз",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"plastic\":240,\"machine\":360,\"subtotal\":600,\"shipping\":0,\"source\":\"pickup\",\"total\":600,\"currency\":\"RUB\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Москва",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"city\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const r=pm.response.json();",
+              "pm.test(\"Маршрут\",()=>{pm.expect(r.source).to.eql(\"osrm\");pm.expect(r.route.distanceM).to.be.above(0);pm.expect(r.route.weightG).to.eql(160)});",
+              "pm.test(\"Сумма в копейках\",()=>pm.expect(Math.round(r.total*100)).to.eql(75000+Math.round(r.route.distanceM*1.8)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Химки",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 80,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"region\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const r=pm.response.json();",
+              "pm.test(\"Маршрут\",()=>{pm.expect(r.source).to.eql(\"osrm\");pm.expect(r.route.distanceM).to.be.above(0);pm.expect(r.route.weightG).to.eql(160)});",
+              "pm.test(\"Сумма в копейках\",()=>pm.expect(Math.round(r.total*100)).to.eql(75000+Math.round(r.route.distanceM*1.8)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Нулевая масса",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quote",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material\": \"PETG\",\n  \"grams\": 0,\n  \"minutes\": 90,\n  \"quantity\": 2,\n  \"zone\": \"pickup\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Содержимое JSON\", () => pm.expect(pm.response.json()).to.eql({\"error\":\"Проверьте материал, массу, время, тираж и способ получения.\"}));",
+              "pm.test(\"Меньше 3000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

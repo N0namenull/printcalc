@@ -7,9 +7,11 @@
 <div class="pair"><label>Масса, г<input id="grams" type="number" min="1" max="5000" value="80" required></label>
 <label>Время, мин<input id="minutes" type="number" min="1" max="10080" value="90" required></label></div>
 <div class="pair"><label>Тираж, шт.<input id="quantity" type="number" min="1" max="100" value="2" required></label>
-<label>Получение<select id="zone"><option value="pickup">Самовывоз</option><option value="city">По городу</option><option value="region">По области</option></select></label></div>
-<button id="submit" disabled>Рассчитать стоимость</button></form>
+<label>Получение<select id="zone"><option value="pickup">Самовывоз</option><option value="city">Москва</option><option value="region">Химки</option></select></label></div>
+<div id="routeInfo" hidden></div>
+<button id="submit"  disabled>Рассчитать стоимость</button></form>
 <section aria-live="polite"><h2>Смета</h2><div id="quote">Заполните параметры и нажмите «Рассчитать стоимость».</div>
 <div id="error" role="alert"></div><button id="save" hidden>Сохранить смету</button></section></div>
 <details id="trace" hidden><summary>Запрос и ответ API</summary><pre></pre></details>
-<h2>Сохранённые сметы</h2><div id="history"></div></main></body></html>
+<div class="credit">Маршруты: <a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a></div>
+<h2>Сохраненные сметы</h2><div id="history"></div></main></body></html>
