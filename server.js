@@ -23,7 +23,7 @@ export function app(url=process.env.DELIVERY_URL,timeout){
     if(path==='/api/materials')return send(200,materials)
     if(path==='/openapi.json')return send(200,spec)
     if(['/swagger','/swagger/'].includes(path))return send(200,swagger,'text/html')
-    if(['/','/index.html','/config.js','/style.css','/app.js'].includes(path)){
+    if(['/','/index.html','/config.js','/style.css','/app.js','/map.js'].includes(path)){
      const name=path==='/'?'/index.html':path
      return send(200,await readFile(new URL('./frontend'+name,import.meta.url)),name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html')
     }

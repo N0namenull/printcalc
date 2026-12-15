@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "PrintCalc • Расчет 3D-печати",
-    "version": "2.0.0",
-    "description": "Все суммы в рублях. Тариф оборудования — 2 ₽/мин. Доставка рассчитывается на всю партию."
+    "version": "2.1.0",
+    "description": "Все суммы в рублях. Тариф оборудования 2 ₽/мин. Доставка рассчитывается на всю партию."
   },
   "paths": {
     "/api/materials": {
@@ -83,55 +83,162 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "material",
-                  "grams",
-                  "minutes",
-                  "quantity",
-                  "zone"
-                ],
-                "properties": {
-                  "material": {
-                    "type": "string",
-                    "enum": [
-                      "PLA",
-                      "PETG",
-                      "ABS-GF"
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "material",
+                      "grams",
+                      "minutes",
+                      "quantity",
+                      "zone"
                     ],
-                    "example": "PETG"
+                    "properties": {
+                      "material": {
+                        "type": "string",
+                        "enum": [
+                          "PLA",
+                          "PETG",
+                          "ABS-GF"
+                        ],
+                        "example": "PETG"
+                      },
+                      "grams": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5000,
+                        "example": 80,
+                        "description": "Масса одной детали с поддержками, г"
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10080,
+                        "example": 90,
+                        "description": "Время печати одной детали, мин"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "example": 2,
+                        "description": "Количество одинаковых деталей"
+                      },
+                      "zone": {
+                        "type": "string",
+                        "enum": [
+                          "pickup",
+                          "city",
+                          "region"
+                        ],
+                        "example": "pickup",
+                        "description": "pickup: самовывоз, city: Курский вокзал, region: станция Химки"
+                      }
+                    }
                   },
-                  "grams": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5000,
-                    "example": 80,
-                    "description": "Масса одной детали с поддержками, г"
-                  },
-                  "minutes": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 10080,
-                    "example": 90,
-                    "description": "Время печати одной детали, мин"
-                  },
-                  "quantity": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100,
-                    "example": 2,
-                    "description": "Количество одинаковых деталей"
-                  },
-                  "zone": {
-                    "type": "string",
-                    "enum": [
-                      "pickup",
-                      "city",
-                      "region"
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "material",
+                      "grams",
+                      "minutes",
+                      "quantity",
+                      "zone",
+                      "from",
+                      "to"
                     ],
-                    "example": "pickup",
-                    "description": "pickup: самовывоз, city: Курский вокзал, region: станция Химки"
+                    "properties": {
+                      "material": {
+                        "type": "string",
+                        "enum": [
+                          "PLA",
+                          "PETG",
+                          "ABS-GF"
+                        ],
+                        "example": "PETG"
+                      },
+                      "grams": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5000,
+                        "example": 80,
+                        "description": "Масса одной детали с поддержками, г"
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10080,
+                        "example": 90,
+                        "description": "Время печати одной детали, мин"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "example": 2,
+                        "description": "Количество одинаковых деталей"
+                      },
+                      "zone": {
+                        "type": "string",
+                        "enum": [
+                          "map"
+                        ]
+                      },
+                      "from": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        },
+                        "description": "[долгота, широта], широта от -85 до 85 градусов"
+                      },
+                      "to": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        },
+                        "description": "[долгота, широта], широта от -85 до 85 градусов"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "pickup": {
+                  "summary": "Самовывоз",
+                  "value": {
+                    "material": "PETG",
+                    "grams": 80,
+                    "minutes": 90,
+                    "quantity": 2,
+                    "zone": "pickup"
+                  }
+                },
+                "map": {
+                  "summary": "Две точки на карте",
+                  "value": {
+                    "material": "PETG",
+                    "grams": 80,
+                    "minutes": 90,
+                    "quantity": 2,
+                    "zone": "map",
+                    "from": [
+                      37.5895,
+                      55.7764
+                    ],
+                    "to": [
+                      37.6575,
+                      55.7576
+                    ]
                   }
                 }
               }
@@ -242,6 +349,43 @@
                           "minimum": 0,
                           "example": 0,
                           "description": "Сверх первого килограмма"
+                        },
+                        "from": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          },
+                          "description": "[долгота, широта], широта от -85 до 85 градусов"
+                        },
+                        "to": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          },
+                          "description": "[долгота, широта], широта от -85 до 85 градусов"
+                        },
+                        "line": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "items": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180
+                            },
+                            "description": "[долгота, широта], широта от -85 до 85 градусов"
+                          },
+                          "description": "Линия пути для zone=map, пары [долгота, широта]"
                         }
                       },
                       "description": "Только при расчете по маршруту OSRM"
@@ -325,6 +469,26 @@
                     "error": {
                       "type": "string",
                       "example": "Нужен application/json."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Нет подходящего маршрута до 300 км.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Нет подходящего маршрута до 300 км."
                     }
                   }
                 }

@@ -1,0 +1,645 @@
+{
+  "environment": "Local HTTP fixture, not live OSRM",
+  "log": [
+    {
+      "name": "Самовывоз",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "pickup"
+      },
+      "upstream": null,
+      "status": 200,
+      "result": {
+        "plastic": 240,
+        "machine": 360,
+        "subtotal": 600,
+        "shipping": 0,
+        "source": "pickup",
+        "total": 600,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Нулевая масса",
+      "body": {
+        "material": "PETG",
+        "grams": 0,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Проверьте материал, массу, время, тираж и способ получения."
+      }
+    },
+    {
+      "name": "Произвольная зона",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "other"
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Проверьте материал, массу, время, тираж и способ получения."
+      }
+    },
+    {
+      "name": "Москва",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 200,
+      "result": {
+        "plastic": 240,
+        "machine": 360,
+        "subtotal": 600,
+        "shipping": 297.6,
+        "source": "osrm",
+        "route": {
+          "destination": "Москва, Курский вокзал",
+          "distanceM": 8200,
+          "weightG": 160,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 0
+        },
+        "total": 897.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Ровно 1 кг",
+      "body": {
+        "material": "PETG",
+        "grams": 500,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": null,
+      "status": 200,
+      "result": {
+        "plastic": 1500,
+        "machine": 360,
+        "subtotal": 1860,
+        "shipping": 297.6,
+        "source": "osrm",
+        "route": {
+          "destination": "Москва, Курский вокзал",
+          "distanceM": 8200,
+          "weightG": 1000,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 0
+        },
+        "total": 2157.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Масса 1002 г",
+      "body": {
+        "material": "PETG",
+        "grams": 501,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": null,
+      "status": 200,
+      "result": {
+        "plastic": 1503,
+        "machine": 360,
+        "subtotal": 1863,
+        "shipping": 327.6,
+        "source": "osrm",
+        "route": {
+          "destination": "Москва, Курский вокзал",
+          "distanceM": 8200,
+          "weightG": 1002,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 30
+        },
+        "total": 2190.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Химки",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "region"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.4491,55.8945?overview=false&steps=false",
+      "status": 200,
+      "result": {
+        "plastic": 240,
+        "machine": 360,
+        "subtotal": 600,
+        "shipping": 566.7,
+        "source": "osrm",
+        "route": {
+          "destination": "Химки, станция",
+          "distanceM": 23150,
+          "weightG": 160,
+          "baseFee": 150,
+          "distanceFee": 416.7,
+          "weightFee": 0
+        },
+        "total": 1166.7,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "OSRM missing",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 502,
+      "result": {
+        "error": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
+      }
+    },
+    {
+      "name": "OSRM invalid",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 502,
+      "result": {
+        "error": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
+      }
+    },
+    {
+      "name": "OSRM json",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 502,
+      "result": {
+        "error": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
+      }
+    },
+    {
+      "name": "OSRM down",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 502,
+      "result": {
+        "error": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
+      }
+    },
+    {
+      "name": "OSRM timeout",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 502,
+      "result": {
+        "error": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
+      }
+    },
+    {
+      "name": "Восстановление связи",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "city"
+      },
+      "upstream": "GET /route/v1/driving/37.5895,55.7764;37.6575,55.7576?overview=false&steps=false",
+      "status": 200,
+      "result": {
+        "plastic": 240,
+        "machine": 360,
+        "subtotal": 600,
+        "shipping": 297.6,
+        "source": "osrm",
+        "route": {
+          "destination": "Москва, Курский вокзал",
+          "distanceM": 8200,
+          "weightG": 160,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 0
+        },
+        "total": 897.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Без точки Б",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Выберите две разные точки на карте. Порядок координат: долгота, широта."
+      }
+    },
+    {
+      "name": "Совпадение",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37.59,
+          55.77
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Выберите две разные точки на карте. Порядок координат: долгота, широта."
+      }
+    },
+    {
+      "name": "Строка",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          "37",
+          55
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Выберите две разные точки на карте. Порядок координат: долгота, широта."
+      }
+    },
+    {
+      "name": "Широта",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37,
+          91
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Выберите две разные точки на карте. Порядок координат: долгота, широта."
+      }
+    },
+    {
+      "name": "Долгота",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          181,
+          55
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Выберите две разные точки на карте. Порядок координат: долгота, широта."
+      }
+    },
+    {
+      "name": "Лишняя координата",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          1,
+          2,
+          3
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Выберите две разные точки на карте. Порядок координат: долгота, широта."
+      }
+    },
+    {
+      "name": "Координаты при самовывозе",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "pickup",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": null,
+      "status": 400,
+      "result": {
+        "error": "Проверьте материал, массу, время, тираж и способ получения."
+      }
+    },
+    {
+      "name": "Карта А-Б",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": "GET /route/v1/driving/37.590000,55.770000;37.650000,55.760000?overview=simplified&geometries=geojson&radiuses=500;500&steps=false",
+      "status": 200,
+      "result": {
+        "plastic": 240,
+        "machine": 360,
+        "subtotal": 600,
+        "shipping": 297.6,
+        "source": "osrm",
+        "route": {
+          "line": [
+            [
+              37.59,
+              55.77
+            ],
+            [
+              37.65,
+              55.76
+            ]
+          ],
+          "from": [
+            37.59,
+            55.77
+          ],
+          "to": [
+            37.65,
+            55.76
+          ],
+          "destination": "Точка Б",
+          "distanceM": 8200,
+          "weightG": 160,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 0
+        },
+        "total": 897.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Карта, изменение массы",
+      "body": {
+        "material": "PETG",
+        "grams": 501,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": null,
+      "status": 200,
+      "result": {
+        "plastic": 1503,
+        "machine": 360,
+        "subtotal": 1863,
+        "shipping": 327.6,
+        "source": "osrm",
+        "route": {
+          "line": [
+            [
+              37.59,
+              55.77
+            ],
+            [
+              37.65,
+              55.76
+            ]
+          ],
+          "from": [
+            37.59,
+            55.77
+          ],
+          "to": [
+            37.65,
+            55.76
+          ],
+          "destination": "Точка Б",
+          "distanceM": 8200,
+          "weightG": 1002,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 30
+        },
+        "total": 2190.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Карта Б-А",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.65,
+          55.76
+        ],
+        "to": [
+          37.59,
+          55.77
+        ]
+      },
+      "upstream": "GET /route/v1/driving/37.650000,55.760000;37.590000,55.770000?overview=simplified&geometries=geojson&radiuses=500;500&steps=false",
+      "status": 200,
+      "result": {
+        "plastic": 240,
+        "machine": 360,
+        "subtotal": 600,
+        "shipping": 297.6,
+        "source": "osrm",
+        "route": {
+          "line": [
+            [
+              37.59,
+              55.77
+            ],
+            [
+              37.65,
+              55.76
+            ]
+          ],
+          "from": [
+            37.65,
+            55.76
+          ],
+          "to": [
+            37.59,
+            55.77
+          ],
+          "destination": "Точка Б",
+          "distanceM": 8200,
+          "weightG": 160,
+          "baseFee": 150,
+          "distanceFee": 147.6,
+          "weightFee": 0
+        },
+        "total": 897.6,
+        "currency": "RUB"
+      }
+    },
+    {
+      "name": "Карта blocked",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": "GET /route/v1/driving/37.590000,55.770000;37.650000,55.760000?overview=simplified&geometries=geojson&radiuses=500;500&steps=false",
+      "status": 422,
+      "result": {
+        "error": "Выберите разные точки у дорог на расстоянии до 300 км по маршруту."
+      }
+    },
+    {
+      "name": "Карта broken",
+      "body": {
+        "material": "PETG",
+        "grams": 80,
+        "minutes": 90,
+        "quantity": 2,
+        "zone": "map",
+        "from": [
+          37.59,
+          55.77
+        ],
+        "to": [
+          37.65,
+          55.76
+        ]
+      },
+      "upstream": "GET /route/v1/driving/37.590000,55.770000;37.650000,55.760000?overview=simplified&geometries=geojson&radiuses=500;500&steps=false",
+      "status": 502,
+      "result": {
+        "error": "Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз."
+      }
+    }
+  ]
+}

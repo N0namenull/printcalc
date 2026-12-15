@@ -18,8 +18,10 @@ try{
   if(mode==='timeout')return setTimeout(()=>res.end('{}'),400)
   if(mode==='down'){res.writeHead(503);return res.end('{}')}
   if(mode==='json')return res.end('{')
+  if(mode==='blocked'){res.writeHead(400);return res.end('{"code":"NoSegment"}')}
+  const geometry=mode==='broken'?null:{type:'LineString',coordinates:[[37.59,55.77],[37.65,55.76]]}
   const distance=mode==='invalid'?-1:req.url.includes('37.4491')?23150:8200
-  res.end(JSON.stringify({code:mode==='missing'?'NoRoute':'Ok',routes:[{distance}]}))
+  res.end(JSON.stringify({code:mode==='missing'?'NoRoute':'Ok',routes:[{distance,geometry}]}))
  }))
  let url=await open(app())
  async function run(name,params,status,price){
@@ -57,5 +59,28 @@ try{
  const cors=await fetch(url+'/api/quote',{method:'OPTIONS',headers:{Origin:'https://example.netlify.app','Access-Control-Request-Method':'POST'}})
  assert.equal(cors.status,204);assert.equal(cors.headers.get('access-control-allow-origin'),'*')
  console.log('PASS CORS 204')
+ const pair={zone:'map',from:[37.59,55.77],to:[37.65,55.76]}
+ const before=count
+ for(const [name,change] of [
+  ['Без точки Б',{to:undefined}],['Совпадение',{to:pair.from}],['Строка',{from:['37',55]}],
+  ['Широта',{to:[37,91]}],['Долгота',{to:[181,55]}],['Лишняя координата',{from:[1,2,3]}],
+  ['Координаты при самовывозе',{zone:'pickup'}]
+ ])await run(name,{...pair,...change},400)
+ assert.equal(count,before)
+ url=await open(app())
+ const result=await run('Карта А-Б',pair,200,897.6)
+ assert(last.includes('37.590000,55.770000;37.650000,55.760000?overview=simplified&geometries=geojson'))
+ assert.deepEqual(result.route.line,[pair.from,pair.to])
+ assert.deepEqual(result.route.from,pair.from)
+ await run('Карта, изменение массы',{...pair,grams:501},200,2190.6)
+ assert.equal(count,before+1)
+ await run('Карта Б-А',{...pair,from:pair.to,to:pair.from},200,897.6)
+ assert(last.includes('37.650000,55.760000;37.590000,55.770000'))
+ assert.equal(count,before+2)
+ for(const [scenario,status] of [['blocked',422],['broken',502]]){
+  mode=scenario
+  url=await open(app())
+  await run('Карта '+scenario,pair,status)
+ }
  writeFileSync(new URL('./route-results.json',import.meta.url),JSON.stringify({environment:'Local HTTP fixture, not live OSRM',log},null,2))
 }finally{for(const s of servers){s.close();s.closeAllConnections()}}

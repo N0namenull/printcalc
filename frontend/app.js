@@ -4,20 +4,25 @@ $('docs').href=base+'/swagger'
 const rub=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
 let current,historyList=[],version=0
 try{historyList=JSON.parse(localStorage.getItem('quotes-v1')||'[]')}catch{}
+const picker=createPicker(reset)
 function reset(){
+ const custom=$('zone').value==='map'
+ picker.show(custom)
  const target={city:'Москва, Курский вокзал',region:'Химки, станция'}[$('zone').value]
- $('routeInfo').hidden=!target
- $('routeInfo').textContent=target?'От Белорусского вокзала до пункта выдачи: '+target+'. Подача 150 ₽, далее 18 ₽/км. Свыше 1 кг добавляется 30 ₽ за каждый начатый килограмм.':''
+ $('routeInfo').hidden=!target&&!custom
+ $('routeInfo').textContent=target?'От Белорусского вокзала до пункта выдачи: '+target+'. Подача 150 ₽, далее 18 ₽/км. Свыше 1 кг добавляется 30 ₽ за каждый начатый килограмм.':custom?'150 ₽ за подачу и 18 ₽/км. Сверх 1 кг еще 30 ₽ за каждый начатый килограмм. При расчете координаты передаются в OSRM.':''
  version++;current=null;$('save').hidden=true;$('error').textContent='';$('trace').hidden=true
  $('quote').textContent='Нажмите «Рассчитать стоимость», чтобы обновить смету.'
- $('submit').disabled=!$('material').value
+ $('submit').disabled=!$('material').value||(custom&&!picker.ready())
 }
 function renderHistory(){
  $('history').textContent=historyList.length?'':'Смет пока нет. Они хранятся только в этом браузере.'
  for(const {data,result} of historyList){
   const btn=document.createElement('button')
-  btn.textContent=data.material+' · '+data.grams+' г × '+data.quantity+' · '+rub(result.total)
-  btn.onclick=()=>{for(const [k,v] of Object.entries(data))$(k).value=v;reset();$('form').requestSubmit()}
+  btn.textContent=(data.zone==='map'?'А → Б · ':'')+data.material+' · '+data.grams+' г × '+data.quantity+' · '+rub(result.total)
+  btn.onclick=()=>{for(const [k,v] of Object.entries(data))if($(k))$(k).value=v
+    if(data.zone==='map')picker.restore(data.from,data.to)
+    reset();$('form').requestSubmit()}
   $('history').append(btn)
  }
 }
@@ -31,6 +36,10 @@ $('save').onclick=()=>{
 $('form').onsubmit=async e=>{
  e.preventDefault();reset();const id=version
  const data={material:$('material').value,grams:+$('grams').value,minutes:+$('minutes').value,quantity:+$('quantity').value,zone:$('zone').value}
+ if(data.zone==='map'){
+  if(!picker.ready())return
+  Object.assign(data,picker.values())
+ }
  $('submit').disabled=true;$('quote').textContent='Выполняется расчет…'
  try{
   const r=await fetch(base+'/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)})
@@ -48,6 +57,7 @@ $('form').onsubmit=async e=>{
   note.textContent=data.grams*data.quantity+' г · '+data.minutes*data.quantity+' мин · '+(result.source==='partner'?'Тариф получен по HTTP':'Самовывоз')
   if(result.route){
    const t=result.route
+   if(data.zone==='map')picker.draw(t.line)
    note.textContent=t.destination+' · '+t.weightG+' г'
    const route=document.createElement('div')
    route.className='route'
@@ -63,7 +73,7 @@ async function load(){
   const r=await fetch(base+'/api/materials',{signal:AbortSignal.timeout(9000)})
   if(!r.ok)throw Error()
   for(const m of await r.json())$('material').add(new Option(m.id+' · '+rub(m.rubKg)+'/кг',m.id))
-  $('material').value='PETG';$('submit').disabled=false;renderHistory()
+  $('material').value='PETG';reset();renderHistory()
  }catch{$('error').textContent='Не удалось загрузить тарифы. Проверьте адрес API и обновите страницу.'}
 }
 load()

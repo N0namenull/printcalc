@@ -11,8 +11,15 @@ export class PrintJob {
     const m=materials.find(x=>x.id===material)
     const valid=(n,max)=>Number.isInteger(n)&&n>0&&n<=max
     if(!m||!valid(grams,5000)||!valid(minutes,10080)||!valid(quantity,100)||
-      !['pickup','city','region'].includes(zone)||Object.keys(data).some(k=>!['material','grams','minutes','quantity','zone'].includes(k)))
+      !['pickup','city','region','map'].includes(zone)||Object.keys(data).some(k=>!['material','grams','minutes','quantity','zone'].includes(k)&&!(zone==='map'&&['from','to'].includes(k))))
       throw new Problem(400,'Проверьте материал, массу, время, тираж и способ получения.')
+    if(zone==='map'){
+      const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=85
+      if(!point(data.from)||!point(data.to)||data.from.every((v,i)=>v===data.to[i]))
+        throw new Problem(400,'Выберите две разные точки на карте. Порядок координат: долгота, широта.')
+      this.from=data.from
+      this.to=data.to
+    }
     Object.assign(this,{material:m,grams,minutes,quantity,zone})
   }
   subtotal(){
@@ -29,9 +36,11 @@ export class Delivery {
   }
   async cost(job){
     if(job.zone==='pickup')return {shipping:0,source:'pickup'}
-    if(this.url===undefined){
+    if(this.url===undefined||job.zone==='map'){
       try{return await this.route(job)}
-      catch{throw new Problem(502,'Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз.')}
+      catch(err){
+        if(err.message==='No route')throw new Problem(422,'Выберите разные точки у дорог на расстоянии до 300 км по маршруту.')
+        throw new Problem(502,'Не удалось получить маршрут OSRM. Проверьте соединение или выберите самовывоз.')}
     }
     if(!this.url)throw new Problem(503,'Служба доставки не настроена. Доступен самовывоз.')
     try {
