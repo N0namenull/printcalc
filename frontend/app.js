@@ -8,19 +8,24 @@ const picker=createPicker(reset)
 function reset(){
  const custom=$('zone').value==='map'
  picker.show(custom)
- const target={city:'Москва, Курский вокзал',region:'Химки, станция'}[$('zone').value]
- $('routeInfo').hidden=!target&&!custom
- $('routeInfo').textContent=target?'От Белорусского вокзала до пункта выдачи: '+target+'. Подача 150 ₽, далее 18 ₽/км. Свыше 1 кг добавляется 30 ₽ за каждый начатый килограмм.':custom?'150 ₽ за подачу и 18 ₽/км. Сверх 1 кг еще 30 ₽ за каждый начатый килограмм. При расчете координаты передаются в OSRM.':''
+ $('routeInfo').hidden=!custom
+ $('routeInfo').textContent=custom?'150 ₽ за подачу и 18 ₽/км. Сверх 1 кг еще 30 ₽ за каждый начатый килограмм. При расчете координаты передаются в OSRM.':''
  version++;current=null;$('save').hidden=true;$('error').textContent='';$('trace').hidden=true
  $('quote').textContent='Нажмите «Рассчитать стоимость», чтобы обновить смету.'
  $('submit').disabled=!$('material').value||(custom&&!picker.ready())
 }
+// В старых сметах вместо координат хранился код пункта выдачи.
+function restoreRoute(data){
+ const to={city:[37.6575,55.7576],region:[37.4491,55.8945]}[data.zone]
+ return to?{...data,zone:'map',from:[37.5895,55.7764],to}:data
+}
 function renderHistory(){
  $('history').textContent=historyList.length?'':'Смет пока нет. Они хранятся только в этом браузере.'
- for(const {data,result} of historyList){
+ for(const entry of historyList){
+  const data=restoreRoute(entry.data),result=entry.result
   const btn=document.createElement('button')
   btn.textContent=(data.zone==='map'?'А → Б · ':'')+data.material+' · '+data.grams+' г × '+data.quantity+' · '+rub(result.total)
-  btn.onclick=()=>{for(const [k,v] of Object.entries(data))if($(k))$(k).value=v
+  btn.onclick=()=>{for(const k of ['material','grams','minutes','quantity','zone'])$(k).value=data[k]
     if(data.zone==='map')picker.restore(data.from,data.to)
     reset();$('form').requestSubmit()}
   $('history').append(btn)

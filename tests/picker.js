@@ -41,3 +41,12 @@ picker.show(true)
 assert.equal(markers.length,2)
 assert.equal(edits,5)
 console.log('PASS picker')
+
+const page=readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8')
+const select=page.match(/<select id="zone">([\s\S]*?)<\/select>/)[1]
+assert.deepEqual([...select.matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]),['pickup','map'])
+picker.show(false)
+assert.equal(elements.picker.hidden,true)
+picker.show(true)
+assert.equal(elements.picker.hidden,false)
+console.log('PASS delivery options')

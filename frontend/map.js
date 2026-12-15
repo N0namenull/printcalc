@@ -58,7 +58,7 @@ function createPicker(onEdit){
    tag.onload=resolve;tag.onerror=reject;document.head.append(tag)
   })
   Promise.all([loaded(css),loaded(js)]).then(()=>{el('warning').textContent='';init()})
-   .catch(()=>{loading=false;el('warning').textContent='Не удалось открыть карту. Повторите выбор способа получения или выберите готовый маршрут.'})
+   .catch(()=>{loading=false;el('warning').textContent='Не удалось открыть карту. Повторите выбор способа получения или выберите самовывоз.'})
  }
  ids.forEach((id,i)=>el(id).onclick=()=>{active=i;update()})
  el('clear').onclick=()=>{points=[null,null];active=0;fit=false;onEdit()}
