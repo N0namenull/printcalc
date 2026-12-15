@@ -10,7 +10,7 @@
 .points button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #59623d;background:#edf3d7}
 #swap,#clear{width:auto;padding:8px 11px}#swap{font-size:21px}
 .helper{justify-content:space-between;font-size:13px}#warning{font-size:13px;color:#8b3519}
-.pin{display:grid;place-items:center;background:#394a24;color:white;border:2px solid white;box-shadow:0 2px 6px #0005;border-radius:50%;font:bold 16px Arial}
-.pin.end{background:#a34021}#map .leaflet-control-attribution{font-size:10px}
+#map .leaflet-marker-icon.pin{box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;background:#394a24;color:white;border:2px solid white;box-shadow:0 2px 6px #0005;border-radius:50%;font:bold 16px/1 Arial,sans-serif}
+#map .leaflet-marker-icon.pin.end{background:#a34021}#map .leaflet-control-attribution{font-size:10px}
 .grid{align-items:start}section{position:sticky;top:14px;min-height:300px}
 @media(max-width:730px){section{position:static;min-height:0}#map{height:260px}}
